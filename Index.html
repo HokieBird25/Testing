@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Saved Instagram Reels Viewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #jsonFileInput {
+      display: block;
+      margin: 0 auto 30px auto;
+    }
+
+    .reel {
+      background: white;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 40px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      max-width: 500px;
+    }
+
+    .reel-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 1.1em;
+    }
+
+    .reel-date {
+      font-size: 0.9em;
+      color: #555;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>My Saved Instagram Reels</h1>
+
+  <input type="file" id="jsonFileInput" accept=".json">
+  <div id="reels"></div>
+
+  <script>
+    const fileInput = document.getElementById('jsonFileInput');
+    const container = document.getElementById('reels');
+
+    fileInput.addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        try {
+          const reelsData = JSON.parse(e.target.result);
+          displayReels(reelsData);
+        } catch (err) {
+          alert("Invalid JSON file");
+          console.error(err);
+        }
+      };
+
+      reader.readAsText(file);
+    });
+
+    function displayReels(reelsData) {
+      container.innerHTML = ''; // clear previous content
+
+      reelsData.forEach(reel => {
+        const reelDiv = document.createElement('div');
+        reelDiv.className = 'reel';
+
+        // Title
+        const titleEl = document.createElement('div');
+        titleEl.className = 'reel-title';
+        titleEl.textContent = reel.title;
+
+        // Timestamp
+        const timestamp = reel.string_map_data["Saved on"].timestamp;
+        const date = new Date(timestamp * 1000);
+        const dateEl = document.createElement('div');
+        dateEl.className = 'reel-date';
+        dateEl.textContent = "Saved on: " + date.toLocaleString();
+
+        // Instagram embed
+        const blockquote = document.createElement('blockquote');
+        blockquote.className = 'instagram-media';
+        blockquote.setAttribute('data-instgrm-permalink', reel.string_map_data["Saved on"].href);
+        blockquote.setAttribute('data-instgrm-version', '14');
+
+        const anchor = document.createElement('a');
+        anchor.href = reel.string_map_data["Saved on"].href;
+        blockquote.appendChild(anchor);
+
+        // Append to reelDiv
+        reelDiv.appendChild(titleEl);
+        reelDiv.appendChild(dateEl);
+        reelDiv.appendChild(blockquote);
+
+        // Append to container
+        container.appendChild(reelDiv);
+      });
+
+      // Load Instagram embed script once
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = "//www.instagram.com/embed.js";
+      document.body.appendChild(script);
+    }
+  </script>
+</body>
+</html>
